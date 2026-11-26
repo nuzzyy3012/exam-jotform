@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kertas Peperiksaan Sains Tahun 1 - Deria Manusia</title>
+    <!-- Muat turun Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Muat turun Fon Google: Times New Roman / Merriweather untuk gaya kertas peperiksaan rasmi -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'serif-exam': ['"Merriweather"', '"Times New Roman"', 'serif'],
+                        'mono-exam': ['"Courier Prime"', 'monospace'],
+                        'sans-ui': ['"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        'paper': '#fdfbf7',
+                        'paper-dark': '#f4efe6',
+                        'ink': '#1a1a1a',
+                        'ink-muted': '#4a4a4a',
+                        'stamp-red': '#b91c1c',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-stone-300 text-ink min-h-screen flex flex-col justify-between selection:bg-stone-800 selection:text-paper">
+
+    <!-- BAR STATUS / PEMASA ATAS (Hanya muncul semasa peperiksaan berjalan) -->
+    <header id="exam-header" class="hidden sticky top-0 z-40 bg-stone-900 text-paper shadow-md border-b-2 border-stone-700">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center space-x-3">
+                <span class="bg-stamp-red text-white text-xs font-mono-exam font-bold px-2 py-1 rounded tracking-wider uppercase">SULIT</span>
+                <div>
+                    <p class="text-xs text-stone-400 font-mono-exam">CALON: <span id="header-student-name" class="text-white font-bold uppercase">-</span></p>
+                    <p class="text-xs text-stone-400 font-mono-exam">DIJAWAB: <span id="answered-count" class="text-amber-400 font-bold">0</span> / 10 SOALAN</p>
+                </div>
+            </div>
+
+            <!-- Kotak Pemasa -->
+            <div id="timer-box" class="flex items-center space-x-2 bg-stone-800 border border-stone-600 px-3 py-1.5 rounded">
+                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <div class="text-right">
+                    <span class="block text-[10px] text-stone-400 font-mono-exam leading-none">MASA TINGGAL</span>
+                    <span id="timer-display" class="font-mono-exam text-lg font-bold tracking-widest text-white">10:00</span>
+                </div>
+            </div>
+        </div>
+        <!-- Bar Kemajuan Halus -->
+        <div class="w-full bg-stone-800 h-1.5">
+            <div id="progress-bar" class="bg-amber-500 h-1.5 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- KANDUNGAN UTAMA: KERTAS PEPERIKSAAN -->
+    <main class="flex-grow py-6 px-3 sm:px-6 lg:px-8 flex justify-center items-start">
+        
+        <!-- 1. MUKA HADAPAN KERTAS PEPERIKSAAN (PENDAFTARAN & ARAHAN) -->
+        <section id="cover-page" class="w-full max-w-3xl bg-paper shadow-2xl border border-stone-400 p-6 sm:p-12 rounded-sm relative overflow-hidden">
+            <!-- Cop Sulit di Penjuru -->
+            <div class="flex justify-between items-start border-b-2 border-ink pb-4 mb-6">
+                <div>
+                    <p class="font-mono-exam font-bold text-sm tracking-widest uppercase">SULIT</p>
+                    <p class="font-mono-exam text-xs text-ink-muted mt-1">KOD KERTAS: 018/1 (TAHUN 1)</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-mono-exam font-bold text-sm">018/1</p>
+                    <p class="font-mono-exam text-xs text-ink-muted mt-1">MASA: 10 MINIT</p>
+                </div>
+            </div>
+
+            <!-- Tajuk Rasmi Peperiksaan -->
+            <div class="text-center border-b-2 border-ink pb-6 mb-6">
+                <p class="font-serif-exam text-xs sm:text-sm uppercase tracking-widest text-ink-muted mb-2">PENTAKSIRAN BILIK DARJAH (PBD)</p>
+                <h1 class="font-serif-exam text-xl sm:text-3xl font-black uppercase tracking-wide leading-snug mb-2">
+                    UJIAN SAINS TAHUN 1
+                </h1>
+                <h2 class="font-serif-exam text-base sm:text-lg font-bold uppercase text-ink-muted">
+                    UNIT 4: MANUSIA (DERIA DAN FUNGSINYA)
+                </h2>
+                <p class="font-mono-exam text-xs sm:text-sm mt-3 inline-block border border-ink px-3 py-1">
+                    Sepuluh Minit (10 Soalan Objektif)
+                </p>
+            </div>
+
+            <!-- Borang Maklumat Calon (Gaya Kotak Peperiksaan) -->
+            <div class="mb-6 bg-paper-dark p-4 sm:p-5 border border-ink rounded-sm">
+                <p class="font-mono-exam text-xs font-bold uppercase mb-3 underline">UNTUK KEGUNAAN MURID (SILA LENGKAPKAN):</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="student-name" class="block font-mono-exam text-xs font-bold uppercase mb-1">NAMA PENUH MURID *</label>
+                        <input type="text" id="student-name" placeholder="CONTOH: ADAM BIN HARIS" 
+                            class="w-full bg-paper border border-ink px-3 py-2 font-mono-exam text-sm uppercase focus:outline-none focus:ring-2 focus:ring-ink rounded-sm">
+                    </div>
+                    <div>
+                        <label for="student-class" class="block font-mono-exam text-xs font-bold uppercase mb-1">KELAS (TAHUN 1)</label>
+                        <input type="text" id="student-class" placeholder="CONTOH: 1 ANGGERIK" 
+                            class="w-full bg-paper border border-ink px-3 py-2 font-mono-exam text-sm uppercase focus:outline-none focus:ring-2 focus:ring-ink rounded-sm">
+                    </div>
+                </div>
+                <p id="name-error" class="hidden text-stamp-red font-mono-exam text-xs font-bold mt-2">
+                    * Sila masukkan nama penuh anda sebelum membuka kertas soalan.
+                </p>
+            </div>
+
+            <!-- Arahan Kepada Calon -->
+            <div class="mb-8 font-serif-exam text-sm sm:text-base leading-relaxed space-y-2">
+                <p class="font-bold uppercase underline tracking-wide text-center mb-3">JANGAN BUKA KERTAS SOALAN INI SEHINGGA DIBERITAHU</p>
+                <ol class="list-decimal list-inside space-y-2 text-ink">
+                    <li>Kertas soalan ini mengandungi <strong>10 soalan</strong> aneka pilihan.</li>
+                    <li>Jawab <strong>semua</strong> soalan dalam masa <strong>10 minit</strong> yang diperuntukkan.</li>
+                    <li>Masa akan mula dikira secara automatik sebaik sahaja anda menekan butang <strong>"MULA MENJAWAB"</strong> di bawah.</li>
+                    <li>Tiap-tiap soalan diikuti oleh empat pilihan jawapan, iaitu <strong>A, B, C</strong> dan <strong>D</strong>. Bagi setiap soalan, pilih <strong>satu</strong> jawapan sahaja.</li>
+                    <li>Kertas jawapan akan dihantar secara automatik apabila masa tamat.</li>
+                </ol>
+            </div>
+
+            <!-- Butang Mula -->
+            <div class="text-center border-t-2 border-ink pt-6">
+                <button id="start-exam-btn" class="w-full sm:w-auto bg-ink hover:bg-stone-800 text-paper font-mono-exam font-bold text-sm sm:text-base uppercase tracking-widest px-8 py-4 rounded-sm shadow-lg transition transform active:scale-95 cursor-pointer">
+                    MULA MENJAWAB SEKARANG &rarr;
+                </button>
+                <p class="font-mono-exam text-[11px] text-ink-muted mt-3">Kertas soalan ini mengandungi 10 halaman bercetak digital.</p>
+            </div>
+        </section>
+
+        <!-- 2. HALAMAN SOALAN PEPERIKSAAN -->
+        <section id="exam-paper" class="hidden w-full max-w-3xl bg-paper shadow-2xl border border-stone-400 p-6 sm:p-12 rounded-sm">
+            <!-- Kepala Kertas Soalan -->
+            <div class="flex justify-between items-center border-b-2 border-ink pb-3 mb-6 font-mono-exam text-xs">
+                <span class="font-bold">SULIT</span>
+                <span>018/1 &bull; SAINS TAHUN 1</span>
+                <span class="font-bold">SULIT</span>
+            </div>
+
+            <div class="mb-6 bg-paper-dark border-l-4 border-ink p-3 font-serif-exam text-xs sm:text-sm italic">
+                Arahan: Baca soalan dengan teliti. Pilih satu jawapan yang betul (A, B, C atau D).
+            </div>
+
+            <div class="mb-6 bg-paper-dark border-l-4 border-ink p-3 font-serif-exam text-xs sm:text-sm italic">
+                Arahan: Tiap-tiap soalan diikuti oleh empat pilihan jawapan. Pilih satu jawapan yang paling tepat.
+            </div>
+
+            <!-- Bekas Senarai 10 Soalan -->
+            <div id="questions-container" class="space-y-8">
+                <!-- Soalan akan dijana oleh JavaScript -->
+            </div>
+
+            <!-- Footer Kertas Soalan & Butang Hantar -->
+            <div class="mt-10 pt-6 border-t-2 border-ink text-center">
+                <p class="font-mono-exam font-bold text-xs tracking-widest uppercase mb-6">KERTAS SOALAN TAMAT</p>
+                
+                <div class="bg-paper-dark border border-ink p-4 mb-6 rounded-sm text-left font-mono-exam text-xs">
+                    <p class="font-bold mb-1">SEMAKAN STATUS JAWAPAN:</p>
+                    <p id="summary-status-text">Anda telah menjawab 0 daripada 10 soalan.</p>
+                </div>
+
+                <button id="submit-exam-btn" class="w-full sm:w-auto bg-stamp-red hover:bg-red-800 text-white font-mono-exam font-bold text-sm sm:text-base uppercase tracking-widest px-8 py-4 rounded-sm shadow-lg transition transform active:scale-95 cursor-pointer">
+                    HANTAR KERTAS JAWAPAN
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. SLIP KEPUTUSAN & SEMAKAN SKEMA JAWAPAN -->
+        <section id="result-paper" class="hidden w-full max-w-3xl bg-paper shadow-2xl border border-stone-400 p-6 sm:p-12 rounded-sm">
+            <!-- Kepala Slip Keputusan -->
+            <div class="border-b-2 border-ink pb-4 mb-6 flex justify-between items-start">
+                <div>
+                    <p class="font-mono-exam text-xs font-bold uppercase text-ink-muted">LEMBAGA PEPERIKSAAN</p>
+                    <h2 class="font-serif-exam text-xl sm:text-2xl font-black uppercase mt-1">SLIP KEPUTUSAN PEPERIKSAAN</h2>
+                </div>
+                <!-- Cop Rasmi Merah/Hijau -->
+                <div id="grade-stamp" class="border-4 border-stamp-red text-stamp-red font-mono-exam font-bold px-3 py-1 text-lg sm:text-xl uppercase tracking-widest transform -rotate-3 rounded-sm">
+                    LULUS
+                </div>
+            </div>
+
+            <!-- Maklumat Calon & Statistik Masa -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-paper-dark border border-ink p-4 mb-6 font-mono-exam text-xs sm:text-sm rounded-sm">
+                <div class="space-y-1.5">
+                    <p><span class="text-ink-muted">NAMA CALON:</span> <strong id="res-name" class="uppercase">-</strong></p>
+                    <p><span class="text-ink-muted">KELAS:</span> <strong id="res-class" class="uppercase">-</strong></p>
+                    <p><span class="text-ink-muted">TARIKH:</span> <strong id="res-date">-</strong></p>
+                </div>
+                <div class="space-y-1.5 sm:border-l sm:border-stone-400 sm:pl-4">
+                    <p><span class="text-ink-muted">MASA MULA:</span> <strong id="res-start-time">-</strong></p>
+                    <p><span class="text-ink-muted">MASA TAMAT:</span> <strong id="res-end-time">-</strong></p>
+                    <p><span class="text-ink-muted">TEMPOH DIGUNAKAN:</span> <strong id="res-duration" class="text-stamp-red">-</strong></p>
+                </div>
+            </div>
+
+            <!-- Jadual Markah Rasmi -->
+            <div class="border-2 border-ink mb-8 overflow-hidden rounded-sm">
+                <table class="w-full text-left border-collapse font-mono-exam text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-ink text-paper">
+                            <th class="p-3 border-r border-stone-600">KOD</th>
+                            <th class="p-3 border-r border-stone-600">MATA PELAJARAN</th>
+                            <th class="p-3 border-r border-stone-600 text-center">MARKAH</th>
+                            <th class="p-3 text-center">GRED</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-t border-ink">
+                            <td class="p-3 border-r border-ink font-bold">018/1</td>
+                            <td class="p-3 border-r border-ink">SAINS TAHUN 1 (DERIA MANUSIA)</td>
+                            <td class="p-3 border-r border-ink text-center font-bold text-base"><span id="res-score">0</span> / 10 (<span id="res-percent">0%</span>)</td>
+                            <td class="p-3 text-center font-black text-lg" id="res-grade">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Skema Jawapan & Semakan Terperinci -->
+            <div class="mb-8">
+                <h3 class="font-serif-exam font-bold text-base sm:text-lg uppercase border-b border-ink pb-2 mb-4">
+                    SKEMA JAWAPAN & SEMAKAN CALON
+                </h3>
+                <div id="review-container" class="space-y-4">
+                    <!-- Semakan setiap soalan akan dijana di sini -->
+                </div>
+            </div>
+
+            <!-- Butang Ulang Ujian -->
+            <div class="text-center border-t-2 border-ink pt-6">
+                <button id="restart-exam-btn" class="w-full sm:w-auto bg-ink hover:bg-stone-800 text-paper font-mono-exam font-bold text-sm uppercase tracking-widest px-6 py-3 rounded-sm shadow transition cursor-pointer">
+                    &#8635; DUDUKI PEPERIKSAAN SEMULA
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL PENGESAHAN HANTAR JAWAPAN (Pengganti confirm() standard) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+        <div class="bg-paper border-2 border-ink max-w-md w-full p-6 rounded-sm shadow-2xl">
+            <div class="border-b border-ink pb-2 mb-4 flex justify-between items-center">
+                <span class="font-mono-exam font-bold text-sm uppercase">PENGESAHAN PENYERAHAN</span>
+                <span class="font-mono-exam text-xs bg-ink text-paper px-2 py-0.5">018/1</span>
+            </div>
+            <p id="modal-message" class="font-serif-exam text-sm text-ink leading-relaxed mb-6">
+                Adakah anda pasti ingin menghantar kertas jawapan sekarang? Anda tidak boleh mengubah jawapan selepas dihantar.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-end gap-3 font-mono-exam text-xs">
+                <button id="cancel-submit-btn" class="px-4 py-2.5 border border-ink bg-paper hover:bg-paper-dark font-bold uppercase rounded-sm cursor-pointer">
+                    SEMAK SEMULA
+                </button>
+                <button id="confirm-submit-btn" class="px-4 py-2.5 bg-stamp-red hover:bg-red-800 text-white font-bold uppercase rounded-sm cursor-pointer">
+                    YA, HANTAR SEKARANG
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MASA TAMAT -->
+    <div id="timeout-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+        <div class="bg-paper border-4 border-stamp-red max-w-md w-full p-6 rounded-sm shadow-2xl text-center">
+            <p class="font-mono-exam font-bold text-stamp-red text-xl uppercase tracking-widest mb-2">MASA TAMAT!</p>
+            <p class="font-serif-exam text-sm text-ink mb-6">
+                Peruntukan masa 10 minit telah tamat. Sila letakkan pen anda. Kertas jawapan anda telah dikumpul secara automatik.
+            </p>
+            <button id="view-timeout-result-btn" class="w-full bg-ink text-paper font-mono-exam font-bold text-xs uppercase tracking-widest py-3 rounded-sm cursor-pointer">
+                LIHAT SLIP KEPUTUSAN
+            </button>
+        </div>
+    </div>
+
+    <footer class="text-center py-4 font-mono-exam text-xs text-stone-600">
+        Sistem Peperiksaan Digital &bull; Format Kertas Rasmi
+    </footer>
+
+    <!-- LOGIK JAVASCRIPT -->
+    <script>
+        // Pangkalan Data 10 Soalan Peperiksaan Sains Tahun 1 (Deria, Fungsi & Situasi)
+        const examQuestions = [
+            {
+                id: 1,
+                question: "Berapakah bilangan deria utama yang dimiliki oleh manusia?",
+                options: [
+                    { label: "A", text: "3 deria" },
+                    { label: "B", text: "4 deria" },
+                    { label: "C", text: "5 deria" },
+                    { label: "D", text: "6 deria" }
+                ],
+                correct: "C",
+                explanation: "Manusia mempunyai 5 deria iaitu deria penglihatan, pendengaran, bau, rasa dan sentuhan."
+            },
+            {
+                id: 2,
+                question: "Apakah organ deria yang digunakan untuk mendengar bunyi loceng sekolah?",
+                options: [
+                    { label: "A", text: "Mata" },
+                    { label: "B", text: "Hidung" },
+                    { label: "C", text: "Telinga" },
+                    { label: "D", text: "Lidah" }
+                ],
+                correct: "C",
+                explanation: "Telinga ialah organ bagi deria pendengaran untuk mendengar pelbagai jenis bunyi."
+            },
+            {
+                id: 3,
+                question: "Situasi: Ibu sedang menggoreng ikan di dapur. Ali dapat menghidu bau masakan ibu dari ruang tamu. Apakah deria yang digunakan oleh Ali?",
+                options: [
+                    { label: "A", text: "Deria bau" },
+                    { label: "B", text: "Deria rasa" },
+                    { label: "C", text: "Deria sentuhan" },
+                    { label: "D", text: "Deria penglihatan" }
+                ],
+                correct: "A",
+                explanation: "Ali menggunakan hidungnya iaitu organ bagi deria bau untuk menghidu bau masakan."
+            },
+            {
+                id: 4,
+                question: "Apakah fungsi lidah kepada manusia?",
+                options: [
+                    { label: "A", text: "Melihat warna pelangi" },
+                    { label: "B", text: "Merasa makanan manis, masin, masam dan pahit" },
+                    { label: "C", text: "Menghidu bau bunga ros" },
+                    { label: "D", text: "Menyentuh permukaan yang kasar" }
+                ],
+                correct: "B",
+                explanation: "Lidah ialah organ deria rasa yang membolehkan kita mengenal pasti rasa makanan."
+            },
+            {
+                id: 5,
+                question: "Situasi: Siti menutup matanya dengan kain. Dia menyentuh sebiji bola dan sebiji batu. Bagaimanakah Siti dapat membezakan objek yang lembut dan keras?",
+                options: [
+                    { label: "A", text: "Menggunakan telinga untuk mendengar" },
+                    { label: "B", text: "Menggunakan lidah untuk merasa" },
+                    { label: "C", text: "Menggunakan kulit pada tangan untuk menyentuh" },
+                    { label: "D", text: "Menggunakan hidung untuk menghidu" }
+                ],
+                correct: "C",
+                explanation: "Kulit ialah organ deria sentuhan yang dapat mengesan permukaan keras, lembut, kasar, licin, panas atau sejuk."
+            },
+            {
+                id: 6,
+                question: "Antara berikut, pasangan organ deria dan fungsinya yang manakah BETUL?",
+                options: [
+                    { label: "A", text: "Mata — Menghidu bau" },
+                    { label: "B", text: "Hidung — Melihat gambar" },
+                    { label: "C", text: "Kulit — Merasa panas dan sejuk" },
+                    { label: "D", text: "Telinga — Merasa manis gula" }
+                ],
+                correct: "C",
+                explanation: "Kulit berfungsi sebagai deria sentuhan untuk mengesan suhu seperti panas dan sejuk."
+            },
+            {
+                id: 7,
+                question: "Situasi: Ahmad makan buah peria dan berasa sangat pahit. Organ deria manakah yang mengesan rasa pahit itu?",
+                options: [
+                    { label: "A", text: "Hidung" },
+                    { label: "B", text: "Lidah" },
+                    { label: "C", text: "Mata" },
+                    { label: "D", text: "Kulit" }
+                ],
+                correct: "B",
+                explanation: "Lidah mempunyai tunas rasa yang mengesan rasa pahit pada buah peria."
+            },
+            {
+                id: 8,
+                question: "Situasi: Semasa melintas jalan raya, Amir melihat lampu isyarat bertukar menjadi merah lalu dia berhenti. Apakah deria yang membantu Amir?",
+                options: [
+                    { label: "A", text: "Deria penglihatan" },
+                    { label: "B", text: "Deria pendengaran" },
+                    { label: "C", text: "Deria bau" },
+                    { label: "D", text: "Deria rasa" }
+                ],
+                correct: "A",
+                explanation: "Amir menggunakan mata (deria penglihatan) untuk melihat warna lampu isyarat."
+            },
+            {
+                id: 9,
+                question: "Situasi: Adik menangis apabila terpegang cawan berisi air panas. Mengapakah adik dapat mengetahui cawan itu panas?",
+                options: [
+                    { label: "A", text: "Kerana mata adik melihat asap" },
+                    { label: "B", text: "Kerana kulit tangan adik mempunyai deria sentuhan" },
+                    { label: "C", text: "Kerana telinga adik mendengar bunyi air" },
+                    { label: "D", text: "Kerana hidung adik terhidu bau air" }
+                ],
+                correct: "B",
+                explanation: "Kulit manusia sangat peka terhadap haba melalui deria sentuhan."
+            },
+            {
+                id: 10,
+                question: "Situasi: Aina mempunyai masalah penglihatan (rabun jauh). Alat bantuan manakah yang sesuai digunakan oleh Aina untuk melihat dengan jelas?",
+                options: [
+                    { label: "A", text: "Alat bantu pendengaran" },
+                    { label: "B", text: "Cermin mata" },
+                    { label: "C", text: "Kanta pembesar" },
+                    { label: "D", text: "Stetoskop" }
+                ],
+                correct: "B",
+                explanation: "Cermin mata membantu membetulkan penglihatan mata yang kabur atau rabun."
+            }
+        ];
+
+        // Pemboleh Ubah Keadaan (State)
+        const EXAM_DURATION_SECONDS = 10 * 60; // 10 minit (600 saat)
+        let timeLeft = EXAM_DURATION_SECONDS;
+        let timerInterval = null;
+        let userAnswers = {}; // Simpan jawapan { questionId: 'A'/'B'/'C'/'D' }
+        let startTimeObj = null;
+        let endTimeObj = null;
+        let studentName = "";
+        let studentClass = "";
+
+        // Elemen DOM
+        const coverPage = document.getElementById('cover-page');
+        const examHeader = document.getElementById('exam-header');
+        const examPaper = document.getElementById('exam-paper');
+        const resultPaper = document.getElementById('result-paper');
+        
+        const studentNameInput = document.getElementById('student-name');
+        const studentClassInput = document.getElementById('student-class');
+        const nameError = document.getElementById('name-error');
+        
+        const startExamBtn = document.getElementById('start-exam-btn');
+        const questionsContainer = document.getElementById('questions-container');
+        const timerDisplay = document.getElementById('timer-display');
+        const timerBox = document.getElementById('timer-box');
+        const answeredCountEl = document.getElementById('answered-count');
+        const progressBar = document.getElementById('progress-bar');
+        const summaryStatusText = document.getElementById('summary-status-text');
+        
+        const submitExamBtn = document.getElementById('submit-exam-btn');
+        const confirmModal = document.getElementById('confirm-modal');
+        const modalMessage = document.getElementById('modal-message');
+        const cancelSubmitBtn = document.getElementById('cancel-submit-btn');
+        const confirmSubmitBtn = document.getElementById('confirm-submit-btn');
+        
+        const timeoutModal = document.getElementById('timeout-modal');
+        const viewTimeoutResultBtn = document.getElementById('view-timeout-result-btn');
+        const restartExamBtn = document.getElementById('restart-exam-btn');
+
+        // Format masa ke HH:MM:SS AM/PM
+        function formatClockTime(date) {
+            return date.toLocaleTimeString('ms-MY', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+        }
+
+        // Format tarikh rasmi
+        function formatExamDate(date) {
+            return date.toLocaleDateString('ms-MY', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            }).toUpperCase();
+        }
+
+        // Format tempoh saat ke Minit & Saat
+        function formatDuration(secondsUsed) {
+            const mins = Math.floor(secondsUsed / 60);
+            const secs = secondsUsed % 60;
+            return `${mins} minit ${secs} saat`;
+        }
+
+        // Bina paparan 10 soalan dalam gaya kertas peperiksaan
+        function renderQuestions() {
+            questionsContainer.innerHTML = '';
+            
+            examQuestions.forEach((q, index) => {
+                const questionBlock = document.createElement('div');
+                questionBlock.className = "border-b border-stone-300 pb-6 last:border-b-0";
+                
+                let optionsHTML = '';
+                q.options.forEach(opt => {
+                    optionsHTML += `
+                        <label class="flex items-start space-x-3 p-2.5 rounded-sm border border-transparent hover:border-stone-400 hover:bg-paper-dark cursor-pointer transition select-none">
+                            <input type="radio" name="question_${q.id}" value="${opt.label}" 
+                                class="mt-1 w-4 h-4 accent-ink cursor-pointer"
+                                onchange="handleOptionSelect(${q.id}, '${opt.label}')">
+                            <span class="font-mono-exam font-bold text-sm sm:text-base w-6">${opt.label}.</span>
+                            <span class="font-serif-exam text-sm sm:text-base text-ink leading-snug">${opt.text}</span>
+                        </label>
+                    `;
+                });
+
+                questionBlock.innerHTML = `
+                    <div class="flex items-start space-x-3 mb-3">
+                        <span class="font-mono-exam font-bold text-sm sm:text-base bg-ink text-paper px-2 py-0.5 rounded-sm">${index + 1}</span>
+                        <p class="font-serif-exam text-sm sm:text-base font-medium text-ink leading-relaxed">
+                            ${q.question}
+                        </p>
+                    </div>
+                    <div class="pl-0 sm:pl-9 space-y-1.5">
+                        ${optionsHTML}
+                    </div>
+                `;
+                
+                questionsContainer.appendChild(questionBlock);
+            });
+        }
+
+        // Kemaskini apabila murid memilih jawapan
+        window.handleOptionSelect = function(questionId, selectedLabel) {
+            userAnswers[questionId] = selectedLabel;
+            updateProgress();
+        };
+
+        // Kemaskini bar kemajuan dan bilangan soalan dijawab
+        function updateProgress() {
+            const answeredCount = Object.keys(userAnswers).length;
+            answeredCountEl.textContent = answeredCount;
+            summaryStatusText.textContent = `Anda telah menjawab ${answeredCount} daripada ${examQuestions.length} soalan.`;
+            
+            const percentage = (answeredCount / examQuestions.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        // Mulakan pemasa undur
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                // Amaran visual apabila masa tinggal 1 minit (60 saat)
+                if (timeLeft <= 60) {
+                    timerBox.classList.remove('border-stone-600');
+                    timerBox.classList.add('border-stamp-red', 'bg-red-950', 'animate-pulse');
+                    timerDisplay.classList.remove('text-white');
+                    timerDisplay.classList.add('text-red-400');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        // Papar format MM:SS pada pemasa
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        // Apabila butang Mula Menjawab ditekan
+        startExamBtn.addEventListener('click', () => {
+            const nameVal = studentNameInput.value.trim();
+            if (!nameVal) {
+                nameError.classList.remove('hidden');
+                studentNameInput.focus();
+                return;
+            }
+
+            nameError.classList.add('hidden');
+            studentName = nameVal;
+            studentClass = studentClassInput.value.trim() || "TIDAK DINYATAKAN";
+
+            // Catat waktu tepat murid mula menjawab
+            startTimeObj = new Date();
+
+            // Paparkan nama pada header
+            document.getElementById('header-student-name').textContent = studentName;
+
+            // Tukar paparan dari muka hadapan ke kertas soalan
+            coverPage.classList.add('hidden');
+            examHeader.classList.remove('hidden');
+            examPaper.classList.remove('hidden');
+
+            renderQuestions();
+            updateProgress();
+            startTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Apabila butang Hantar Kertas Jawapan ditekan
+        submitExamBtn.addEventListener('click', () => {
+            const answeredCount = Object.keys(userAnswers).length;
+            const unansweredCount = examQuestions.length - answeredCount;
+
+            if (unansweredCount > 0) {
+                modalMessage.innerHTML = `Perhatian: Masih terdapat <strong>${unansweredCount} soalan</strong> yang belum dijawab. Adakah anda pasti ingin menghantar kertas jawapan sekarang?`;
+            } else {
+                modalMessage.textContent = "Semua 10 soalan telah dijawab. Adakah anda pasti ingin menghantar kertas jawapan sekarang?";
+            }
+
+            confirmModal.classList.remove('hidden');
+        });
+
+        cancelSubmitBtn.addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+        });
+
+        confirmSubmitBtn.addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            finishExam();
+        });
+
+        // Pengendalian apabila masa tamat
+        function handleTimeOut() {
+            endTimeObj = new Date();
+            timeoutModal.classList.remove('hidden');
+        }
+
+        viewTimeoutResultBtn.addEventListener('click', () => {
+            timeoutModal.classList.add('hidden');
+            generateResults();
+        });
+
+        // Selesaikan peperiksaan secara manual
+        function finishExam() {
+            clearInterval(timerInterval);
+            endTimeObj = new Date();
+            generateResults();
+        }
+
+        // Kira gred peperiksaan Malaysia
+        function calculateGrade(score) {
+            if (score >= 9) return { grade: "A+", status: "CEMERLANG", pass: true };
+            if (score >= 8) return { grade: "A", status: "CEMERLANG", pass: true };
+            if (score >= 7) return { grade: "B+", status: "KEPUJIAN", pass: true };
+            if (score >= 6) return { grade: "B", status: "KEPUJIAN", pass: true };
+            if (score >= 5) return { grade: "C", status: "LULUS", pass: true };
+            if (score >= 4) return { grade: "D", status: "LULUS", pass: true };
+            return { grade: "G", status: "GAGAL", pass: false };
+        }
+
+        // Jana Slip Keputusan & Semakan Jawapan
+        function generateResults() {
+            examHeader.classList.add('hidden');
+            examPaper.classList.add('hidden');
+            resultPaper.classList.remove('hidden');
+
+            // Kira markah
+            let score = 0;
+            examQuestions.forEach(q => {
+                if (userAnswers[q.id] === q.correct) {
+                    score++;
+                }
+            });
+
+            const percentage = Math.round((score / examQuestions.length) * 100);
+            const gradeInfo = calculateGrade(score);
+            const secondsUsed = EXAM_DURATION_SECONDS - timeLeft;
+
+            // Isi maklumat slip keputusan
+            document.getElementById('res-name').textContent = studentName;
+            document.getElementById('res-class').textContent = studentClass;
+            document.getElementById('res-date').textContent = formatExamDate(startTimeObj);
+            document.getElementById('res-start-time').textContent = formatClockTime(startTimeObj);
+            document.getElementById('res-end-time').textContent = formatClockTime(endTimeObj);
+            document.getElementById('res-duration').textContent = formatDuration(secondsUsed);
+
+            document.getElementById('res-score').textContent = score;
+            document.getElementById('res-percent').textContent = `${percentage}%`;
+            document.getElementById('res-grade').textContent = gradeInfo.grade;
+
+            // Kemaskini cop rasmi
+            const gradeStamp = document.getElementById('grade-stamp');
+            gradeStamp.textContent = gradeInfo.status;
+            if (gradeInfo.pass) {
+                gradeStamp.className = "border-4 border-emerald-700 text-emerald-700 font-mono-exam font-bold px-3 py-1 text-base sm:text-xl uppercase tracking-widest transform -rotate-3 rounded-sm";
+            } else {
+                gradeStamp.className = "border-4 border-stamp-red text-stamp-red font-mono-exam font-bold px-3 py-1 text-base sm:text-xl uppercase tracking-widest transform -rotate-3 rounded-sm";
+            }
+
+            // Jana senarai semakan jawapan
+            const reviewContainer = document.getElementById('review-container');
+            reviewContainer.innerHTML = '';
+
+            examQuestions.forEach((q, idx) => {
+                const userAns = userAnswers[q.id];
+                const isCorrect = userAns === q.correct;
+                const userOptionObj = q.options.find(o => o.label === userAns);
+                const correctOptionObj = q.options.find(o => o.label === q.correct);
+
+                const reviewItem = document.createElement('div');
+                reviewItem.className = `p-4 border rounded-sm ${isCorrect ? 'border-emerald-700 bg-emerald-50/40' : 'border-stamp-red bg-red-50/40'}`;
+
+                reviewItem.innerHTML = `
+                    <div class="flex justify-between items-start gap-2 mb-2">
+                        <p class="font-serif-exam text-sm font-bold text-ink">
+                            <span class="font-mono-exam mr-1">${idx + 1}.</span> ${q.question}
+                        </p>
+                        <span class="font-mono-exam text-xs font-bold px-2 py-0.5 rounded-sm shrink-0 ${isCorrect ? 'bg-emerald-700 text-white' : 'bg-stamp-red text-white'}">
+                            ${isCorrect ? '&#10003; BETUL' : '&#10007; SALAH'}
+                        </span>
+                    </div>
+                    <div class="font-mono-exam text-xs space-y-1 mt-2">
+                        <p>
+                            <span class="text-ink-muted">Jawapan Anda:</span> 
+                            <strong class="${isCorrect ? 'text-emerald-800' : 'text-stamp-red'}">
+                                ${userOptionObj ? `${userOptionObj.label}. ${userOptionObj.text}` : 'TIADA JAWAPAN'}
+                            </strong>
+                        </p>
+                        ${!isCorrect ? `
+                        <p>
+                            <span class="text-ink-muted">Jawapan Sebenar:</span> 
+                            <strong class="text-emerald-800">${correctOptionObj.label}. ${correctOptionObj.text}</strong>
+                        </p>` : ''}
+                        <p class="font-serif-exam italic text-ink-muted pt-1 border-t border-stone-300 mt-2">
+                            Nota Skema: ${q.explanation}
+                        </p>
+                    </div>
+                `;
+                reviewContainer.appendChild(reviewItem);
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Ulang peperiksaan semula
+        restartExamBtn.addEventListener('click', () => {
+            timeLeft = EXAM_DURATION_SECONDS;
+            userAnswers = {};
+            startTimeObj = null;
+            endTimeObj = null;
+
+            // Reset gaya kotak pemasa
+            timerBox.classList.add('border-stone-600');
+            timerBox.classList.remove('border-stamp-red', 'bg-red-950', 'animate-pulse');
+            timerDisplay.classList.add('text-white');
+            timerDisplay.classList.remove('text-red-400');
+
+            resultPaper.classList.add('hidden');
+            coverPage.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
